@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlixBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080e1a;
+      --bg2: #0f1829;
+      --bg3: #182036;
+      --accent: #4f7ef8;
+      --accent2: #7b5eea;
+      --text: #f0f4ff;
+      --muted: #8a9bc4;
+      --card-bg: #111c30;
+      --hover: #1a2843;
+      --sidebar-w: 220px;
+      --radius: 10px;
+      --transition: 0.25s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 16px;
+      gap: 6px;
+      border-right: 1px solid rgba(79,126,248,0.12);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 28px;
+      padding: 0 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 14px 10px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--hover); color: var(--text); }
+    .nav-item.active { background: rgba(79,126,248,0.15); color: var(--accent); }
+    .nav-item .icon { font-size: 18px; flex-shrink: 0; }
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 16px;
+    }
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .profile-btn:hover { background: var(--hover); }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-plan { font-size: 11px; color: var(--accent); }
+
+    /* ===== MAIN ===== */
+    .main { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+    .main::-webkit-scrollbar { width: 6px; }
+    .main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 28px;
+      background: rgba(8,14,26,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .search-wrap {
+      flex: 1;
+      max-width: 400px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid rgba(79,126,248,0.2);
+      border-radius: 20px;
+      padding: 9px 16px 9px 38px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: 15px; pointer-events: none;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
+      color: var(--muted); font-size: 16px; position: relative;
+    }
+    .icon-btn:hover { background: var(--hover); color: var(--text); }
+    .badge {
+      position: absolute; top: -3px; right: -3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #e74c3c; font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--bg);
+    }
+    .nav-pill {
+      display: flex;
+      background: var(--bg3);
+      border-radius: 20px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .nav-pill a {
+      padding: 6px 16px;
+      border-radius: 17px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .nav-pill a.active { background: var(--accent); color: white; }
+    .nav-pill a:not(.active):hover { color: var(--text); }
+
+    /* ===== HERO BANNER ===== */
+    .hero {
+      position: relative;
+      height: 420px;
+      overflow: hidden;
+    }
+    .hero-slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+    .hero-slide {
+      flex: 0 0 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-slide img {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: center 20%;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(8,14,26,0.92) 35%, rgba(8,14,26,0.3) 70%, transparent);
+    }
+    .hero-overlay2 {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, var(--bg) 0%, transparent 50%);
+    }
+    .hero-content {
+      position: absolute;
+      bottom: 60px; left: 40px;
+      z-index: 5; max-width: 500px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(79,126,248,0.2);
+      border: 1px solid rgba(79,126,248,0.4);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px; font-weight: 600;
+      color: var(--accent); letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .hero-title {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+    .hero-desc {
+      font-size: 15px;
+      color: rgba(240,244,255,0.8);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      max-width: 400px;
+    }
+    .hero-meta {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 13px; color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .hero-meta span { display: flex; align-items: center; gap: 4px; }
+    .star { color: #f4c542; }
+    .hero-actions { display: flex; gap: 12px; }
+    .btn-primary {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--accent);
+      color: white; border: none;
+      padding: 12px 24px; border-radius: 25px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: #3a69e0; transform: translateY(-1px); }
+    .btn-secondary {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.12);
+      color: white; border: 1px solid rgba(255,255,255,0.2);
+      padding: 12px 24px; border-radius: 25px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+    .hero-controls {
+      position: absolute; bottom: 20px; left: 40px; z-index: 5;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .hero-dot {
+      height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer; transition: var(--transition);
+    }
+    .hero-dot.active { background: var(--accent); width: 28px !important; }
+    .hero-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 5;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition); font-size: 18px;
+    }
+    .hero-arrow:hover { background: rgba(255,255,255,0.25); }
+    .hero-arrow.left { left: 16px; }
+    .hero-arrow.right { right: 16px; }
+
+    /* ===== SECTIONS ===== */
+    .sections { padding: 0 28px 40px; }
+    .section { margin-top: 36px; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 20px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .tag {
+      font-size: 11px; font-weight: 600;
+      background: rgba(79,126,248,0.15);
+      color: var(--accent); border-radius: 4px;
+      padding: 2px 7px; letter-spacing: 0.3px;
+    }
+    .see-all {
+      font-size: 13px; color: var(--accent); cursor: pointer;
+      font-weight: 500; display: flex; align-items: center; gap: 4px;
+      text-decoration: none; transition: var(--transition);
+    }
+    .see-all:hover { color: white; }
+
+    /* ===== CARDS ROW ===== */
+    .cards-row {
+      display: flex; gap: 14px;
+      overflow-x: auto; padding-bottom: 8px;
+    }
+    .cards-row::-webkit-scrollbar { height: 4px; }
+    .cards-row::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    /* ===== MOVIE CARD ===== */
+    .movie-card {
+      flex: 0 0 160px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .movie-card:hover { transform: translateY(-6px) scale(1.02); }
+    .movie-card:hover .card-overlay { opacity: 1; }
+    .movie-card img {
+      width: 100%; height: 230px;
+      object-fit: cover; display: block;
+    }
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,14,26,0.95) 40%, rgba(8,14,26,0.3) 80%, transparent);
+      opacity: 0; transition: var(--transition);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 12px;
+    }
+    .card-overlay-title {
+      font-size: 12px; font-weight: 600;
+      line-height: 1.3; margin-bottom: 8px;
+    }
+    .card-play-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; margin-bottom: 6px;
+    }
+    .card-actions { display: flex; gap: 6px; }
+    .card-action-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; transition: var(--transition);
+    }
+    .card-action-btn:hover { background: rgba(255,255,255,0.3); }
+    .card-info { padding: 10px 10px 12px; }
+    .card-title { font-size: 12px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .card-meta { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
+    .card-rating { color: #f4c542; display: flex; align-items: center; gap: 2px; }
+    .card-year { }
+    .card-genre {
+      background: rgba(79,126,248,0.12);
+      color: var(--accent);
+      border-radius: 3px; padding: 1px 5px;
+      font-size: 9px; font-weight: 600;
+    }
+    .liked-badge {
+      position: absolute; top: 8px; right: 8px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: rgba(231,76,60,0.9);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+    }
+
+    /* ===== WIDE CARD (Destaque) ===== */
+    .wide-card {
+      flex: 0 0 280px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .wide-card:hover { transform: translateY(-4px); }
+    .wide-card img { width: 100%; height: 160px; object-fit: cover; }
+    .wide-card-body { padding: 14px; }
+    .wide-card-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+    .wide-card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+    .wide-card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .progress-bar {
+      width: 100%; height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px; margin-bottom: 8px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .progress-label { font-size: 10px; color: var(--muted); margin-bottom: 12px; }
+
+    /* ===== CATEGORY PILLS ===== */
+    .category-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .pill {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: var(--transition);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .pill.active {
+      background: var(--accent); color: white; border-color: var(--accent);
+    }
+
+    /* ===== SEARCH RESULTS ===== */
+    #search-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(8,14,26,0.96);
+      backdrop-filter: blur(8px);
+    }
+    #search-overlay.open { display: block; }
+    .search-overlay-inner {
+      max-width: 700px; margin: 60px auto; padding: 0 20px;
+    }
+    .search-overlay-header {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 32px;
+    }
+    .search-overlay-input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 20px;
+      color: var(--text); font-size: 16px;
+      outline: none; font-family: inherit;
+    }
+    .search-close {
+      font-size: 20px; color: var(--muted); cursor: pointer;
+      padding: 8px; transition: var(--transition);
+    }
+    .search-close:hover { color: var(--text); }
+    .search-results { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    /* ===== MODAL ===== */
+    #modal {
+      display: none;
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    #modal.open { display: flex; }
+    .modal-box {
+      background: var(--bg2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      width: 90%; max-width: 700px;
+      overflow: hidden;
+      position: relative;
+    }
+    .modal-hero { position: relative; height: 300px; }
+    .modal-hero img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, var(--bg2) 0%, transparent 60%);
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px; transition: var(--transition);
+      z-index: 5;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.2); }
+    .modal-body { padding: 24px; margin-top: -60px; position: relative; z-index: 2; }
+    .modal-title { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .modal-meta {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 13px; color: var(--muted); margin-bottom: 16px;
+    }
+    .modal-desc { font-size: 14px; line-height: 1.7; color: rgba(240,244,255,0.8); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 12px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 28px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-left { font-size: 13px; color: var(--muted); }
+    .footer-left span { color: var(--accent); font-weight: 600; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: var(--transition); }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 500;
+      background: var(--bg3);
+      border: 1px solid rgba(79,126,248,0.3);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-size: 14px; font-weight: 500;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s ease;
+      display: flex; align-items: center; gap: 10px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast .toast-icon { font-size: 18px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 64px; padding: 20px 8px;
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      }
+      .logo { font-size: 0; }
+      .logo::after { content: "F"; font-size: 22px; }
+      .nav-section-label { display: none; }
+      .nav-item span:not(.icon) { display: none; }
+      .nav-item { justify-content: center; }
+      .profile-info { display: none; }
+      .main { margin-left: 64px; }
+      .topbar { padding: 14px 16px; }
+      .hero { height: 280px; }
+      .hero-title { font-size: 28px; }
+      .hero-content { left: 20px; bottom: 40px; }
+      .sections { padding: 0 16px 40px; }
+      .hero-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">FlixBox</div>
+
+    <span class="nav-section-label">Menu</span>
+    <a class="nav-item active" onclick="showPage('home')">
+      <span class="icon">🏠</span>
+      <span>Início</span>
+    </a>
+    <a class="nav-item" onclick="openSearch()">
+      <span class="icon">🔍</span>
+      <span>Busca</span>
+    </a>
+    <a class="nav-item" onclick="showPage('novidades')">
+      <span class="icon">✨</span>
+      <span>Novidades</span>
+    </a>
+    <a class="nav-item" onclick="showPage('filmes')">
+      <span class="icon">🎬</span>
+      <span>Filmes</span>
+    </a>
+    <a class="nav-item" onclick="showPage('series')">
+      <span class="icon">📺</span>
+      <span>Séries</span>
+    </a>
+
+    <span class="nav-section-label">Minha Lista</span>
+    <a class="nav-item" onclick="showToast('❤️', 'Curtidas em breve!')">
+      <span class="icon">❤️</span>
+      <span>Curtidos</span>
+    </a>
+    <a class="nav-item" onclick="showToast('⬇️', 'Downloads em breve!')">
+      <span class="icon">⬇️</span>
+      <span>Baixados</span>
+    </a>
+    <a class="nav-item" onclick="showToast('🔖', 'Salvos em breve!')">
+      <span class="icon">🔖</span>
+      <span>Salvos</span>
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="profile-btn" onclick="showToast('⚙️', 'Configurações em breve!')">
+        <div class="avatar">S</div>
+        <div class="profile-info">
+          <div class="profile-name">Sophia</div>
+          <div class="profile-plan">FlixBox Plus</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main" id="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="nav-pill" id="page-pills">
+        <a class="active" onclick="showPage('home')">Início</a>
+        <a onclick="showPage('filmes')">Filmes</a>
+        <a onclick="showPage('series')">Séries</a>
+        <a onclick="showPage('novidades')">Novidades</a>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Buscar filmes, séries…" id="topbar-search" onfocus="openSearch()" readonly>
+      </div>
+      <div class="topbar-right">
+        <div class="icon-btn" onclick="showToast('🔔', '3 novas notificações!')">
+          🔔
+          <span class="badge">3</span>
+        </div>
+        <div class="icon-btn" onclick="showToast('⚙️', 'Configurações em breve!')">⚙️</div>
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="page-home">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-slides" id="hero-slides">
+          <div class="hero-slide">
+            <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400&q=80" alt="Maze Runner">
+            <div class="hero-overlay"></div>
+            <div class="hero-overlay2"></div>
+            <div class="hero-content">
+              <div class="hero-badge">🔥 Em destaque esta semana</div>
+              <h1 class="hero-title">Maze Runner:<br>Correr ou Morrer</h1>
+              <p class="hero-desc">Um grupo de jovens acorda em um labirinto misterioso sem memórias. Ação e suspense do início ao fim.</p>
+              <div class="hero-meta">
+                <span><span class="star">★</span> 7.3</span>
+                <span>2014</span>
+                <span>2h 3min</span>
+                <span>Ação · Ficção</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-primary" onclick="openModal('maze')">▶ Assistir agora</button>
+                <button class="btn-secondary" onclick="showToast('🔖', 'Maze Runner salvo na lista!')">+ Minha Lista</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-slide">
+            <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=80" alt="Ação">
+            <div class="hero-overlay"></div>
+            <div class="hero-overlay2"></div>
+            <div class="hero-content">
+              <div class="hero-badge">🎬 Novo lançamento</div>
+              <h1 class="hero-title">John Wick 4:<br>Baba Yaga</h1>
+              <p class="hero-desc">John Wick enfrenta sua missão mais perigosa: derrubar a Alta Comissão de uma vez por todas.</p>
+              <div class="hero-meta">
+                <span><span class="star">★</span> 7.7</span>
+                <span>2023</span>
+                <span>2h 49min</span>
+                <span>Ação · Thriller</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-primary" onclick="openModal('wick')">▶ Assistir agora</button>
+                <button class="btn-secondary" onclick="showToast('🔖', 'John Wick 4 salvo na lista!')">+ Minha Lista</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-slide">
+            <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=1400&q=80" alt="Suspense">
+            <div class="hero-overlay"></div>
+            <div class="hero-overlay2"></div>
+            <div class="hero-content">
+              <div class="hero-badge">⭐ Escolha dos editores</div>
+              <h1 class="hero-title">Mad Max:<br>Estrada da Fúria</h1>
+              <p class="hero-desc">Em um mundo pós-apocalíptico, Max se alia a Furiosa em uma fuga desesperada pelo deserto.</p>
+              <div class="hero-meta">
+                <span><span class="star">★</span> 8.1</span>
+                <span>2015</span>
+                <span>2h 0min</span>
+                <span>Ação · Sci-Fi</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-primary" onclick="openModal('madmax')">▶ Assistir agora</button>
+                <button class="btn-secondary" onclick="showToast('🔖', 'Mad Max salvo na lista!')">+ Minha Lista</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-arrow left" onclick="changeHero(-1)">‹</div>
+        <div class="hero-arrow right" onclick="changeHero(1)">›</div>
+        <div class="hero-controls" id="hero-dots"></div>
+      </div>
+
+      <!-- CONTEÚDO -->
+      <div class="sections">
+        <!-- Continue assistindo -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Continue Assistindo <span class="tag">Em andamento</span></div>
+            <a class="see-all">Ver tudo →</a>
+          </div>
+          <div class="cards-row">
+            <div class="wide-card" onclick="openModal('wick')">
+              <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&q=80" alt="John Wick">
+              <div class="wide-card-body">
+                <div class="wide-card-title">John Wick 4</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+                <div class="progress-label">Ep. 1 • 1h 04min restantes</div>
+                <div class="wide-card-footer">
+                  <button class="btn-primary" style="padding:8px 18px;font-size:13px" onclick="showToast('▶️', 'Retomando John Wick 4…')">▶ Continuar</button>
+                  <span style="font-size:12px;color:var(--muted)">65%</span>
+                </div>
+              </div>
+            </div>
+            <div class="wide-card" onclick="openModal('avengers')">
+              <img src="https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=400&q=80" alt="Vingadores">
+              <div class="wide-card-body">
+                <div class="wide-card-title">Vingadores: Ultimato</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+                <div class="progress-label">2h 01min restantes</div>
+                <div class="wide-card-footer">
+                  <button class="btn-primary" style="padding:8px 18px;font-size:13px" onclick="showToast('▶️', 'Retomando Vingadores…')">▶ Continuar</button>
+                  <span style="font-size:12px;color:var(--muted)">30%</span>
+                </div>
+              </div>
+            </div>
+            <div class="wide-card">
+              <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&q=80" alt="Stranger Things">
+              <div class="wide-card-body">
+                <div class="wide-card-title">Stranger Things T4</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+                <div class="progress-label">Ep. 8 • 28min restantes</div>
+                <div class="wide-card-footer">
+                  <button class="btn-primary" style="padding:8px 18px;font-size:13px" onclick="showToast('▶️', 'Retomando Stranger Things…')">▶ Continuar</button>
+                  <span style="font-size:12px;color:var(--muted)">80%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Romance -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">💕 Romance</div>
+            <a class="see-all">Ver tudo →</a>
+          </div>
+          <div class="cards-row" id="row-romance"></div>
+        </div>
+
+        <!-- Ação -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">💥 Ação</div>
+            <a class="see-all">Ver tudo →</a>
+          </div>
+          <div class="cards-row" id="row-acao"></div>
+        </div>
+
+        <!-- Comédia -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">😂 Comédia</div>
+            <a class="see-all">Ver tudo →</a>
+          </div>
+          <div class="cards-row" id="row-comedia"></div>
+        </div>
+
+        <!-- Suspense -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">😱 Suspense & Terror</div>
+            <a class="see-all">Ver tudo →</a>
+          </div>
+          <div class="cards-row" id="row-suspense"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILMES PAGE -->
+    <div id="page-filmes" style="display:none; padding: 28px;">
+      <h2 style="font-size:24px; font-weight:700; margin-bottom:20px;">🎬 Filmes</h2>
+      <div class="category-pills" id="genre-pills">
+        <div class="pill active" onclick="filterGenre(this,'todos')">Todos</div>
+        <div class="pill" onclick="filterGenre(this,'acao')">Ação</div>
+        <div class="pill" onclick="filterGenre(this,'romance')">Romance</div>
+        <div class="pill" onclick="filterGenre(this,'comedia')">Comédia</div>
+        <div class="pill" onclick="filterGenre(this,'suspense')">Suspense</div>
+        <div class="pill" onclick="filterGenre(this,'animacao')">Animação</div>
+        <div class="pill" onclick="filterGenre(this,'sci-fi')">Sci-Fi</div>
+      </div>
+      <div id="filmes-grid" style="display:flex; flex-wrap:wrap; gap:14px;"></div>
+    </div>
+
+    <!-- SERIES PAGE -->
+    <div id="page-series" style="display:none; padding: 28px;">
+      <h2 style="font-size:24px; font-weight:700; margin-bottom:20px;">📺 Séries</h2>
+      <div id="series-grid" style="display:flex; flex-wrap:wrap; gap:14px;"></div>
+    </div>
+
+    <!-- NOVIDADES PAGE -->
+    <div id="page-novidades" style="display:none; padding: 28px;">
+      <h2 style="font-size:24px; font-weight:700; margin-bottom:20px;">✨ Novidades</h2>
+      <div style="display:flex; gap:12px; margin-bottom:24px;">
+        <button class="btn-primary" style="font-size:13px; padding:8px 18px" onclick="filterNovidades('destaque')">🔥 Destaques</button>
+        <button class="btn-secondary" style="font-size:13px; padding:8px 18px" onclick="filterNovidades('todos')">👥 Todo mundo assistindo</button>
+        <button class="btn-secondary" style="font-size:13px; padding:8px 18px" onclick="filterNovidades('futuros')">🎬 Em breve</button>
+      </div>
+      <div id="novidades-grid" style="display:flex; flex-wrap:wrap; gap:14px;"></div>
+    </div>
+
+    <footer>
+      <div class="footer-left">© 2025 <span>FlixBox</span> — Seu mundo do cinema.</div>
+      <div class="footer-links">
+        <a href="#">Termos</a>
+        <a href="#">Privacidade</a>
+        <a href="#">Ajuda</a>
+        <a href="#">Contato</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay">
+  <div class="search-overlay-inner">
+    <div class="search-overlay-header">
+      <input class="search-overlay-input" type="text" placeholder="Buscar filmes e séries…" id="search-input" oninput="doSearch(this.value)" autofocus>
+      <div class="search-close" onclick="closeSearch()">✕</div>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:16px;" id="search-hint">Digite para buscar...</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<!-- MOVIE MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-hero">
+      <img id="modal-img" src="" alt="">
+      <div class="modal-hero-overlay"></div>
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="modal-body">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-meta" id="modal-meta"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="showToast('▶️', 'Iniciando reprodução…')">▶ Assistir</button>
+        <button class="btn-secondary" onclick="showToast('🔖', 'Adicionado à sua lista!')">+ Minha Lista</button>
+        <button class="btn-secondary" onclick="showToast('❤️', 'Curtido!')">♥ Curtir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span class="toast-icon" id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  // ===== DATA =====
+  const movies = [
+    { id:'romance1', title:'Para Todos os Garotos', year:2018, rating:7.2, genre:'romance', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=300&q=70', desc:'Uma adolescente tímida tem suas cartas de amor secretas enviadas para todos os seus crushes.' },
+    { id:'romance2', title:'Orgulho e Preconceito', year:2005, rating:7.8, genre:'romance', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=70', desc:'A história atemporal do amor entre Elizabeth Bennet e o arrogante Sr. Darcy.' },
+    { id:'romance3', title:'A Culpa é das Estrelas', year:2014, rating:7.7, genre:'romance', img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=300&q=70', desc:'Dois adolescentes com câncer se apaixonam em um grupo de apoio.' },
+    { id:'romance4', title:'Diário de uma Paixão', year:2004, rating:7.9, genre:'romance', img:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&q=70', desc:'Um homem lê a história de amor de dois jovens para uma mulher com Alzheimer.' },
+    { id:'romance5', title:'Todos Menos Você', year:2023, rating:6.4, genre:'romance', img:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=300&q=70', desc:'Dois desconhecidos têm que fingir ser um casal durante o fim de semana de casamento.' },
+    { id:'acao1', title:'Vingadores: Ultimato', year:2019, rating:8.4, genre:'acao', img:'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=300&q=70', desc:'Os Vingadores se reúnem para uma última batalha contra Thanos.' },
+    { id:'acao2', title:'Top Gun: Maverick', year:2022, rating:8.3, genre:'acao', img:'https://images.unsplash.com/photo-1534270804882-6b5048b1c1fc?w=300&q=70', desc:'Maverick volta como instrutor de elite para treinar uma nova geração de pilotos.' },
+    { id:'acao3', title:'John Wick 4', year:2023, rating:7.7, genre:'acao', img:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=300&q=70', desc:'John Wick enfrenta a Comissão em sua missão mais perigosa até agora.' },
+    { id:'acao4', title:'Missão Impossível', year:2023, rating:7.8, genre:'acao', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=300&q=70', desc:'Ethan Hunt em mais uma missão de tirar o fôlego.' },
+    { id:'acao5', title:'Velozes e Furiosos', year:2001, rating:6.8, genre:'acao', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=70', desc:'Um detetive infiltrado no mundo das corridas ilegais.' },
+    { id:'comedia1', title:'As Branquelas', year:2004, rating:6.2, genre:'comedia', img:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&q=70', desc:'Dois agentes do FBI se disfarçam de mulheres loiras ricas.' },
+    { id:'comedia2', title:'Gente Grande', year:2010, rating:6.4, genre:'comedia', img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300&q=70', desc:'Cinco amigos de infância se reúnem no lago após a morte do treinador.' },
+    { id:'comedia3', title:'Click', year:2006, rating:6.4, genre:'comedia', img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=300&q=70', desc:'Um homem recebe um controle remoto que pode controlar o tempo.' },
+    { id:'comedia4', title:'Todo Mundo em Pânico', year:2000, rating:6.4, genre:'comedia', img:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=300&q=70', desc:'Uma paródia hilária dos filmes de terror dos anos 90.' },
+    { id:'suspense1', title:'Corra!', year:2017, rating:7.7, genre:'suspense', img:'https://images.unsplash.com/photo-1534270804882-6b5048b1c1fc?w=300&q=70', desc:'Um homem negro visita a família da namorada e descobre segredos perturbadores.' },
+    { id:'suspense2', title:'Um Lugar Silencioso', year:2018, rating:7.5, genre:'suspense', img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=300&q=70', desc:'Uma família luta para sobreviver em um mundo dominado por criaturas que caçam pelo som.' },
+    { id:'suspense3', title:'Sexto Sentido', year:1999, rating:8.1, genre:'suspense', img:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&q=70', desc:'Um menino diz ver mortos. Um psicólogo tenta ajudá-lo.' },
+    { id:'suspense4', title:'Fragmentado', year:2016, rating:7.3, genre:'suspense', img:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=300&q=70', desc:'Um homem com 24 personalidades sequestra três adolescentes.' },
+    { id:'animacao1', title:'Moana', year:2016, rating:7.6, genre:'animacao', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=70', desc:'Uma jovem polinésia parte em uma aventura épica para salvar seu povo.' },
+    { id:'animacao2', title:'Coraline', year:2009, rating:7.7, genre:'animacao', img:'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=300&q=70', desc:'Uma menina descobre um mundo paralelo sombrio através de uma porta secreta.' },
+    { id:'scifi1', title:'Avatar', year:2009, rating:7.9, genre:'sci-fi', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=300&q=70', desc:'Na lua Pandora, um ex-fuzileiro naval se une aos Na\'vi em luta por seu lar.' },
+    { id:'scifi2', title:'Duna', year:2021, rating:8.0, genre:'sci-fi', img:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&q=70', desc:'Paul Atreides chega a Arrakis, o planeta mais perigoso e valioso do universo.' },
+  ];
+
+  const series = [
+    { id:'s1', title:'Stranger Things', year:2016, rating:8.7, genre:'suspense', img:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=300&q=70', desc:'Crianças em Hawkins enfrentam forças sobrenaturais do Mundo Invertido.' },
+    { id:'s2', title:'Game of Thrones', year:2011, rating:9.2, genre:'fantasia', img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300&q=70', desc:'Famílias nobres batalham pelo Trono de Ferro de Westeros.' },
+    { id:'s3', title:'Breaking Bad', year:2008, rating:9.5, genre:'drama', img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=300&q=70', desc:'Um professor de química com câncer se torna traficante de metanfetamina.' },
+    { id:'s4', title:'Squid Game', year:2021, rating:8.0, genre:'suspense', img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=300&q=70', desc:'Pessoas endividadas participam de jogos mortais por dinheiro.' },
+    { id:'s5', title:'La Casa de Papel', year:2017, rating:8.2, genre:'acao', img:'https://images.unsplash.com/photo-1534270804882-6b5048b1c1fc?w=300&q=70', desc:'Um genial professor planeja o maior roubo da história da Espanha.' },
+    { id:'s6', title:'Bridgerton', year:2020, rating:7.3, genre:'romance', img:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&q=70', desc:'A aristocracia londrina do século XIX navega amor, poder e escândalos.' },
+    { id:'s7', title:'Demon Slayer', year:2019, rating:8.7, genre:'animacao', img:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=300&q=70', desc:'Tanjiro busca uma cura para sua irmã transformada em demônio.' },
+    { id:'s8', title:'Attack on Titan', year:2013, rating:9.0, genre:'animacao', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=70', desc:'A humanidade luta por sobrevivência contra gigantes devoradores de humanos.' },
+  ];
+
+  const modalData = {
+    maze: { title:'Maze Runner: Correr ou Morrer', img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80', meta:'2014 · 2h 3min · ★ 7.3 · Ação, Ficção Científica', desc:'Thomas acorda em um labirinto sem lembranças. Junto a outros jovens, ele busca uma saída enquanto descobre que o labirinto esconde segredos que vão além de qualquer imaginação.' },
+    wick: { title:'John Wick 4: Baba Yaga', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=800&q=80', meta:'2023 · 2h 49min · ★ 7.7 · Ação, Thriller', desc:'John Wick descobre um caminho para derrotar a Alta Comissão. Mas antes de ganhar sua liberdade, ele deve enfrentar um novo inimigo com alianças poderosas no mundo todo.' },
+    madmax: { title:'Mad Max: Estrada da Fúria', img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800&q=80', meta:'2015 · 2h 0min · ★ 8.1 · Ação, Aventura', desc:'Em um futuro distópico, Max se alia à imperatriz Furiosa em uma fuga épica pelo deserto para escapar do tirano Immortan Joe.' },
+    avengers: { title:'Vingadores: Ultimato', img:'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=800&q=80', meta:'2019 · 3h 2min · ★ 8.4 · Ação, Ficção Científica', desc:'Após os eventos devastadores de Guerra Infinita, os Vingadores restantes se reúnem para desfazer os atos de Thanos e restaurar o equilíbrio do universo.' },
+  };
+
+  // ===== HERO SLIDER =====
+  let heroIdx = 0;
+  const heroCount = 3;
+  const dotWidths = [28, 10, 10];
+
+  function buildDots() {
+    const c = document.getElementById('hero-dots');
+    c.innerHTML = '';
+    for(let i=0;i<heroCount;i++) {
+      const d = document.createElement('div');
+      d.className = 'hero-dot' + (i===0?' active':'');
+      d.style.width = (i===0?28:10)+'px';
+      d.onclick = ()=>goHero(i);
+      c.appendChild(d);
+    }
+  }
+
+  function goHero(i) {
+    heroIdx = i;
+    document.getElementById('hero-slides').style.transform = `translateX(-${i*100}%)`;
+    document.querySelectorAll('.hero-dot').forEach((d,idx)=>{
+      d.classList.toggle('active', idx===i);
+      d.style.width = (idx===i?28:10)+'px';
+    });
+  }
+
+  function changeHero(dir) {
+    goHero((heroIdx+dir+heroCount)%heroCount);
+  }
+
+  setInterval(()=>changeHero(1), 5000);
+
+  // ===== BUILD MOVIE CARD =====
+  function makeCard(m) {
+    const d = document.createElement('div');
+    d.className = 'movie-card';
+    d.innerHTML = `
+      <img src="${m.img}" alt="${m.title}" loading="lazy">
+      <div class="card-overlay">
+        <div class="card-play-btn">▶</div>
+        <div class="card-overlay-title">${m.title}</div>
+        <div class="card-actions">
+          <div class="card-action-btn" title="Curtir" onclick="event.stopPropagation();showToast('❤️','${m.title} curtido!')">♥</div>
+          <div class="card-action-btn" title="Salvar" onclick="event.stopPropagation();showToast('🔖','${m.title} salvo!')">🔖</div>
+          <div class="card-action-btn" title="Info" onclick="event.stopPropagation()">ℹ</div>
+        </div>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">
+          <span class="card-rating">★ ${m.rating}</span>
+          <span class="card-year">${m.year}</span>
+        </div>
+      </div>
+    `;
+    d.onclick = ()=>openModalData(m);
+    return d;
+  }
+
+  // ===== POPULATE ROWS =====
+  function populate() {
+    const byGenre = {};
+    movies.forEach(m=>{ (byGenre[m.genre]=byGenre[m.genre]||[]).push(m); });
+    const rowMap = { romance:'row-romance', acao:'row-acao', comedia:'row-comedia', suspense:'row-suspense' };
+    Object.keys(rowMap).forEach(g=>{
+      const row = document.getElementById(rowMap[g]);
+      if(!row) return;
+      (byGenre[g]||[]).forEach(m=>row.appendChild(makeCard(m)));
+    });
+
+    // Filmes page
+    const fg = document.getElementById('filmes-grid');
+    movies.forEach(m=>fg.appendChild(makeCard(m)));
+
+    // Series page
+    const sg = document.getElementById('series-grid');
+    series.forEach(s=>sg.appendChild(makeCard(s)));
+
+    // Novidades
+    const ng = document.getElementById('novidades-grid');
+    [...movies,...series].slice(0,20).forEach(m=>ng.appendChild(makeCard(m)));
+  }
+
+  // ===== NAVIGATION =====
+  function showPage(page) {
+    ['home','filmes','series','novidades'].forEach(p=>{
+      document.getElementById('page-'+p).style.display = p===page?'block':'none';
+    });
+    document.querySelectorAll('.nav-pill a').forEach(a=>{
+      a.classList.toggle('active', a.textContent.toLowerCase().includes(page) || (page==='home' && a.textContent==='Início'));
+    });
+    document.querySelectorAll('.nav-item').forEach(a=>{
+      a.classList.remove('active');
+    });
+  }
+
+  // ===== SEARCH =====
+  function openSearch() {
+    document.getElementById('search-overlay').classList.add('open');
+    setTimeout(()=>document.getElementById('search-input').focus(), 100);
+  }
+  function closeSearch() {
+    document.getElementById('search-overlay').classList.remove('open');
+    document.getElementById('search-input').value = '';
+    document.getElementById('search-results').innerHTML = '';
+    document.getElementById('search-hint').textContent = 'Digite para buscar...';
+  }
+  function doSearch(q) {
+    const res = document.getElementById('search-results');
+    const hint = document.getElementById('search-hint');
+    if(!q.trim()) { res.innerHTML=''; hint.textContent='Digite para buscar...'; return; }
+    const all = [...movies, ...series];
+    const found = all.filter(m=>m.title.toLowerCase().includes(q.toLowerCase()));
+    hint.textContent = found.length ? `${found.length} resultado(s) para "${q}"` : 'Nenhum resultado encontrado.';
+    res.innerHTML = '';
+    found.forEach(m=>{
+      const c = makeCard(m);
+      res.appendChild(c);
+    });
+  }
+  document.getElementById('search-overlay').addEventListener('click', e=>{
+    if(e.target === document.getElementById('search-overlay')) closeSearch();
+  });
+
+  // ===== MODAL =====
+  function openModal(key) {
+    const d = modalData[key];
+    if(!d) return;
+    document.getElementById('modal-img').src = d.img;
+    document.getElementById('modal-title').textContent = d.title;
+    document.getElementById('modal-meta').textContent = d.meta;
+    document.getElementById('modal-desc').textContent = d.desc;
+    document.getElementById('modal').classList.add('open');
+  }
+  function openModalData(m) {
+    document.getElementById('modal-img').src = m.img;
+    document.getElementById('modal-title').textContent = m.title;
+    document.getElementById('modal-meta').textContent = `${m.year} · ★ ${m.rating} · ${m.genre.charAt(0).toUpperCase()+m.genre.slice(1)}`;
+    document.getElementById('modal-desc').textContent = m.desc;
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+  document.getElementById('modal').addEventListener('click', e=>{
+    if(e.target === document.getElementById('modal')) closeModal();
+  });
+
+  // ===== FILTER GENRE =====
+  function filterGenre(el, genre) {
+    document.querySelectorAll('#genre-pills .pill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    const fg = document.getElementById('filmes-grid');
+    fg.innerHTML = '';
+    const list = genre==='todos' ? movies : movies.filter(m=>m.genre===genre);
+    list.forEach(m=>fg.appendChild(makeCard(m)));
+    if(list.length===0) fg.innerHTML = '<p style="color:var(--muted);font-size:14px">Nenhum filme nesta categoria ainda.</p>';
+  }
+
+  // ===== NOVIDADES FILTER =====
+  function filterNovidades(type) {
+    const ng = document.getElementById('novidades-grid');
+    ng.innerHTML='';
+    const all = [...movies,...series];
+    const list = type==='destaque' ? all.filter(m=>m.rating>=7.5) :
+                 type==='futuros' ? all.slice(10,20) : all.slice(0,20);
+    list.forEach(m=>ng.appendChild(makeCard(m)));
+  }
+
+  // ===== TOAST =====
+  let toastTimer;
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+
+  // ===== KEYBOARD =====
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape') { closeModal(); closeSearch(); }
+    if(e.key==='/' && !document.getElementById('search-overlay').classList.contains('open')) {
+      e.preventDefault(); openSearch();
+    }
+  });
+
+  // ===== INIT =====
+  buildDots();
+  populate();
+</script>
+</body>
+</html>
