@@ -1,2 +1,2 @@
-# FlixBoxF
+# FlixBox
 FlixBox é um site de streaming protótipo em atualização
